@@ -93,7 +93,6 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#b7c0ce;}
 .credits-sub{margin:8px 0 4px;font-size:12px;color:var(--muted);}
 .credits-char{font-size:12px;padding:2px 0;display:flex;justify-content:space-between;gap:8px;}
 
-/* 角色分类画廊 */
 .gallery-bar{display:flex;flex-direction:column;gap:8px;flex-shrink:0;}
 .cat-scroll{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
 .cat-scroll::-webkit-scrollbar{display:none;}
@@ -143,9 +142,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#b7c0ce;}
   font-size:11px;background:#2c3240;flex-shrink:0;
 }
 .char-ops{display:flex;gap:4px;}
-.char-ops button{
-  padding:2px 6px;font-size:10px;border-radius:6px;min-width:0;
-}
+.char-ops button{padding:2px 6px;font-size:10px;border-radius:6px;min-width:0;}
 .fold-card summary{
   cursor:pointer;font-size:14px;font-weight:600;color:#cfd6e2;
   padding:2px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;
