@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'v1.7.0';
+  var VERSION = 'v1.8.0';
   var KEY = 'ai-tavern-v1';
   var LOG_KEY = 'ai-tavern-logs-v1';
   var API = window.TavernAPI;
@@ -120,12 +120,8 @@
   }
   function coverGradient(c) {
     var palettes = [
-      ['#2b3158', '#12162b'],
-      ['#4a2b3d', '#1c1018'],
-      ['#27453f', '#101f1c'],
-      ['#4b3b23', '#1d170d'],
-      ['#2f3c57', '#141a26'],
-      ['#442c57', '#191024']
+      ['#2b3158', '#12162b'], ['#4a2b3d', '#1c1018'], ['#27453f', '#101f1c'],
+      ['#4b3b23', '#1d170d'], ['#2f3c57', '#141a26'], ['#442c57', '#191024']
     ];
     var p = palettes[hashStr(c.name || 'x') % palettes.length];
     return 'linear-gradient(145deg,' + p[0] + ',' + p[1] + ')';
@@ -158,11 +154,7 @@
         characters: state.characters,
         chats: state.chats,
         currentId: state.currentId,
-        wallet: {
-          balance: state.wallet.balance,
-          byChar: state.wallet.byChar,
-          session: state.wallet.session
-        }
+        wallet: { balance: state.wallet.balance, byChar: state.wallet.byChar, session: state.wallet.session }
       }));
     } catch (e) { console.warn('保存失败', e); }
   }
@@ -262,18 +254,12 @@
     }
   }
   function copyDiag() {
-    var lines = [];
-    lines.push('[AI酒馆诊断信息]');
-    lines.push('版本: ' + VERSION);
-    lines.push('时间: ' + new Date().toISOString());
-    lines.push('UA: ' + navigator.userAgent);
-    lines.push('在线: ' + (navigator.onLine ? '是' : '否'));
-    lines.push('API地址: ' + state.settings.baseUrl);
-    lines.push('模型: ' + state.settings.model);
-    lines.push('API Key: ' + (state.settings.apiKey ? '已填写(' + state.settings.apiKey.length + '字符)' : '未填写'));
-    lines.push('上下文设置: 轮数=' + state.settings.historyRounds + ' Token=' + state.settings.contextTokens + ' 回复上限=' + state.settings.maxTokens + ' 描写=' + state.settings.immersion + ' 温度=' + state.settings.temperature);
-    lines.push('余额: ' + state.wallet.balance + ' | 累计消耗: ' + state.wallet.session.spent + ' | 轮次: ' + state.wallet.session.rounds);
-    lines.push('--- 日志 ---');
+    var lines = ['[AI酒馆诊断信息]', '版本: ' + VERSION, '时间: ' + new Date().toISOString(), 'UA: ' + navigator.userAgent,
+      '在线: ' + (navigator.onLine ? '是' : '否'), 'API地址: ' + state.settings.baseUrl, '模型: ' + state.settings.model,
+      'API Key: ' + (state.settings.apiKey ? '已填写(' + state.settings.apiKey.length + '字符)' : '未填写'),
+      '上下文: 轮' + state.settings.historyRounds + ' Token' + state.settings.contextTokens + ' 回复上限' + state.settings.maxTokens + ' 描写' + state.settings.immersion + ' 温度' + state.settings.temperature,
+      '余额: ' + state.wallet.balance + ' | 累计消耗: ' + state.wallet.session.spent + ' | 轮次: ' + state.wallet.session.rounds,
+      '--- 日志 ---'];
     state.logs.forEach(function (l) { lines.push('[' + l.t + '] [' + l.level + '] ' + l.msg); });
     var text = lines.join('\n');
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -371,9 +357,7 @@
       var pre = document.createElement('div');
       pre.className = 'reason-text';
       pre.textContent = msg.reasoning;
-      det.appendChild(sum);
-      det.appendChild(pre);
-      bubble.appendChild(det);
+      det.appendChild(sum); det.appendChild(pre); bubble.appendChild(det);
     }
     var c = document.createElement('div');
     c.className = 'content';
@@ -394,9 +378,7 @@
 
   function getCategories() {
     var set = { '全部': true };
-    state.characters.forEach(function (c) {
-      set[c.category || '未分类'] = true;
-    });
+    state.characters.forEach(function (c) { set[c.category || '未分类'] = true; });
     return Object.keys(set);
   }
 
@@ -411,31 +393,22 @@
   }
 
   function coverHtml(c) {
-    if (c.cover) {
-      return '<img src="' + escapeHtml(c.cover) + '" alt="" onerror="this.style.display=\'none\'">';
-    }
+    if (c.cover) return '<img src="' + escapeHtml(c.cover) + '" alt="" onerror="this.style.display=\'none\'">';
     return '<span class="char-cover-emoji">' + escapeHtml(c.emoji || '✨') + '</span>';
   }
 
   function renderCharCards() {
     var chars = filteredChars();
-    if (!chars.length) {
-      return '<div class="hint" style="grid-column:1/-1;padding:18px 4px;text-align:center">这个分类下还没有角色</div>';
-    }
+    if (!chars.length) return '<div class="hint" style="grid-column:1/-1;padding:18px 4px;text-align:center">这个分类下还没有角色</div>';
     return chars.map(function (c) {
       var rounds = (state.wallet.byChar[c.id] && state.wallet.byChar[c.id].rounds) || 0;
       var hotText = rounds > 0 ? ('🔥 ' + rounds + ' 轮') : '✨ 新卡';
       var tagsHtml = '';
-      if (c.category && c.category !== '未分类') {
-        tagsHtml += '<span class="tag cat">' + escapeHtml(c.category) + '</span>';
-      }
-      (c.tags || []).slice(0, 2).forEach(function (t) {
-        tagsHtml += '<span class="tag">' + escapeHtml(t) + '</span>';
-      });
+      if (c.category && c.category !== '未分类') tagsHtml += '<span class="tag cat">' + escapeHtml(c.category) + '</span>';
+      (c.tags || []).slice(0, 2).forEach(function (t) { tagsHtml += '<span class="tag">' + escapeHtml(t) + '</span>'; });
       return '<div class="char-card" data-action="chat-char" data-id="' + escapeHtml(c.id) + '">' +
         '<div class="char-cover" style="background:' + coverGradient(c) + '">' +
-          coverHtml(c) +
-          '<span class="char-hot">' + hotText + '</span>' +
+          coverHtml(c) + '<span class="char-hot">' + hotText + '</span>' +
         '</div>' +
         '<div class="char-body">' +
           '<div class="char-title">' + escapeHtml(c.name) + '</div>' +
@@ -472,27 +445,20 @@
     var formCard = '<details class="card fold-card" id="char-form-card"' + ((state.showCharForm || editing) ? ' open' : '') + '>' +
       '<summary>' + (editing ? '编辑角色' : '新建角色') + '</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
-        f('c-name', '名称', 'name') +
-        f('c-tag', '一句话简介', 'tagline') +
+        f('c-name', '名称', 'name') + f('c-tag', '一句话简介', 'tagline') +
         '<div class="row">' +
           '<label style="flex:1">分类<input id="c-cat" value="' + escapeHtml(e.category || '') + '" placeholder="如：酒馆常客/都市/奇幻" list="cat-list"></label>' +
           '<label style="width:90px">图标<input id="c-emoji" value="' + escapeHtml(e.emoji || '🍺') + '" maxlength="4"></label>' +
         '</div>' +
         '<datalist id="cat-list">' + cats.filter(function (x) { return x !== '全部'; }).map(function (x) { return '<option value="' + escapeHtml(x) + '">'; }).join('') + '</datalist>' +
         '<label>标签（逗号分隔）<input id="c-tags" value="' + escapeHtml(tagsStr) + '" placeholder="老板娘, 成熟, 嘴硬心软"></label>' +
-        '<label>封面图片 URL（可选，留空用渐变图标）<input id="c-cover" value="' + escapeHtml(e.cover || '') + '" placeholder="https://..."></label>' +
-        f('c-appear', '外貌与体态', 'appearance', true, 2) +
-        f('c-outfit', '当前穿着', 'outfit', true, 2) +
-        f('c-desc', '背景与气质', 'description', true, 2) +
-        f('c-pers', '性格', 'personality', true, 2) +
-        f('c-speech', '说话方式', 'speechStyle', true, 2) +
-        f('c-rel', '与玩家关系', 'relationship', true, 2) +
-        f('c-scen', '场景', 'scenario', true, 2) +
-        f('c-goals', '当前目标', 'goals', true, 2) +
-        f('c-quirks', '小动作/习惯', 'quirks', true, 2) +
-        f('c-emo', '情感与细节表现', 'emotionalDetails', true, 2) +
-        f('c-bound', '行为边界', 'boundaries', true, 2) +
-        f('c-first', '开场白', 'firstMes', true, 2) +
+        '<label>封面图片 URL（可选）<input id="c-cover" value="' + escapeHtml(e.cover || '') + '" placeholder="https://..."></label>' +
+        f('c-appear', '外貌与体态', 'appearance', true, 2) + f('c-outfit', '当前穿着', 'outfit', true, 2) +
+        f('c-desc', '背景与气质', 'description', true, 2) + f('c-pers', '性格', 'personality', true, 2) +
+        f('c-speech', '说话方式', 'speechStyle', true, 2) + f('c-rel', '与玩家关系', 'relationship', true, 2) +
+        f('c-scen', '场景', 'scenario', true, 2) + f('c-goals', '当前目标', 'goals', true, 2) +
+        f('c-quirks', '小动作/习惯', 'quirks', true, 2) + f('c-emo', '情感与细节表现', 'emotionalDetails', true, 2) +
+        f('c-bound', '行为边界', 'boundaries', true, 2) + f('c-first', '开场白', 'firstMes', true, 2) +
         f('c-example', '示例对话', 'mesExample', true, 3) +
         '<div class="row">' +
           '<button class="primary" data-action="save-char">' + (editing ? '保存修改' : '创建角色') + '</button>' +
@@ -522,8 +488,7 @@
           '<button data-action="toggle-import">导入</button>' +
         '</div>' +
       '</div>' +
-      formCard +
-      importCard +
+      formCard + importCard +
       '<div class="char-grid" id="char-grid">' + renderCharCards() + '</div>' +
     '</div>';
   }
@@ -559,9 +524,7 @@
   }
 
   function testConnection() {
-    var apiKey = val('s-key');
-    var baseUrl = val('s-base') || 'https://api.deepseek.com';
-    var model = val('s-model') || 'deepseek-chat';
+    var apiKey = val('s-key'), baseUrl = val('s-base') || 'https://api.deepseek.com', model = val('s-model') || 'deepseek-chat';
     var out = document.getElementById('test-result');
     if (!out) return;
     if (!apiKey) { out.textContent = '请先填写 API Key'; return; }
@@ -574,10 +537,8 @@
       body: JSON.stringify({ model: model, messages: [{ role: 'user', content: 'ping' }], max_tokens: 8, stream: false })
     }).then(function (res) {
       return res.text().then(function (text) {
-        if (res.ok) {
-          out.textContent = '✅ 连接成功（HTTP ' + res.status + '）';
-          log('info', '测试连接成功 HTTP ' + res.status);
-        } else {
+        if (res.ok) { out.textContent = '✅ 连接成功（HTTP ' + res.status + '）'; log('info', '测试连接成功 HTTP ' + res.status); }
+        else {
           var msg = text;
           try { var j = JSON.parse(text); msg = (j.error && (j.error.message || j.error)) || text; } catch (e) {}
           out.textContent = '❌ HTTP ' + res.status + '：' + msg;
@@ -689,14 +650,8 @@
     var msgs = state.chats[char.id];
     if (!msgs.length) return;
     if (msgs[msgs.length - 1].role === 'assistant') msgs.pop();
-    if (!msgs.length || msgs[msgs.length - 1].role !== 'user') {
-      ensureChat(char.id);
-      renderChatMessages();
-      return;
-    }
-    save();
-    renderChatMessages();
-    generate();
+    if (!msgs.length || msgs[msgs.length - 1].role !== 'user') { ensureChat(char.id); renderChatMessages(); return; }
+    save(); renderChatMessages(); generate();
   }
 
   function clearChat() {
@@ -732,42 +687,23 @@
     var name = val('c-name');
     if (!name) { alert('请填写角色名称'); return; }
     var data = normalizeCharMeta({
-      name: name,
-      tagline: val('c-tag'),
-      category: val('c-cat') || '未分类',
-      emoji: val('c-emoji') || '✨',
-      tags: parseTags(val('c-tags')),
-      cover: val('c-cover'),
-      appearance: val('c-appear'),
-      outfit: val('c-outfit'),
-      description: val('c-desc'),
-      personality: val('c-pers'),
-      speechStyle: val('c-speech'),
-      relationship: val('c-rel'),
-      scenario: val('c-scen'),
-      goals: val('c-goals'),
-      quirks: val('c-quirks'),
-      emotionalDetails: val('c-emo'),
-      boundaries: val('c-bound'),
-      firstMes: val('c-first'),
-      mesExample: val('c-example'),
-      updatedAt: Date.now()
+      name: name, tagline: val('c-tag'), category: val('c-cat') || '未分类',
+      emoji: val('c-emoji') || '✨', tags: parseTags(val('c-tags')), cover: val('c-cover'),
+      appearance: val('c-appear'), outfit: val('c-outfit'), description: val('c-desc'),
+      personality: val('c-pers'), speechStyle: val('c-speech'), relationship: val('c-rel'),
+      scenario: val('c-scen'), goals: val('c-goals'), quirks: val('c-quirks'),
+      emotionalDetails: val('c-emo'), boundaries: val('c-bound'), firstMes: val('c-first'),
+      mesExample: val('c-example'), updatedAt: Date.now()
     });
     if (state.editingId && getChar(state.editingId)) {
-      var old = getChar(state.editingId);
-      data.id = old.id;
-      Object.assign(old, data);
+      var old = getChar(state.editingId); data.id = old.id; Object.assign(old, data);
     } else {
-      var id = uid();
-      data.id = id;
-      state.characters.push(data);
+      var id = uid(); data.id = id; state.characters.push(data);
       if (!state.currentId) state.currentId = id;
       ensureChat(id);
     }
-    state.editingId = null;
-    state.showCharForm = false;
-    save();
-    render();
+    state.editingId = null; state.showCharForm = false;
+    save(); render();
   }
 
   function delChar(id) {
@@ -781,8 +717,7 @@
       if (state.currentId) ensureChat(state.currentId);
     }
     if (state.editingId === id) state.editingId = null;
-    save();
-    render();
+    save(); render();
   }
 
   function normalizeCard(raw) {
@@ -792,26 +727,16 @@
     var name = d.name || d.char_name || '';
     if (!name) return null;
     return normalizeCharMeta({
-      name: name,
-      tagline: d.tagline || '',
-      category: d.category || d.group || d.group_name || '未分类',
-      emoji: d.emoji || d.icon || '✨',
-      tags: parseTags(d.tags || d.tag || ''),
-      cover: d.cover || d.avatar || d.image || '',
-      appearance: d.appearance || d.look || d.physical || '',
+      name: name, tagline: d.tagline || '', category: d.category || d.group || d.group_name || '未分类',
+      emoji: d.emoji || d.icon || '✨', tags: parseTags(d.tags || d.tag || ''),
+      cover: d.cover || d.avatar || d.image || '', appearance: d.appearance || d.look || d.physical || '',
       outfit: d.outfit || d.clothing || d.clothes || d.currentOutfit || '',
-      description: d.description || d.char_persona || '',
-      personality: d.personality || '',
-      speechStyle: d.speechStyle || d.speech_style || '',
-      relationship: d.relationship || '',
-      scenario: d.scenario || d.world_scenario || '',
-      goals: d.goals || '',
-      quirks: d.quirks || '',
+      description: d.description || d.char_persona || '', personality: d.personality || '',
+      speechStyle: d.speechStyle || d.speech_style || '', relationship: d.relationship || '',
+      scenario: d.scenario || d.world_scenario || '', goals: d.goals || '', quirks: d.quirks || '',
       emotionalDetails: d.emotionalDetails || d.emotional_details || d.emotion || '',
-      boundaries: d.boundaries || '',
-      firstMes: d.firstMes || d.first_mes || d.greeting || '',
-      mesExample: d.mesExample || d.mes_example || '',
-      updatedAt: Date.now()
+      boundaries: d.boundaries || '', firstMes: d.firstMes || d.first_mes || d.greeting || '',
+      mesExample: d.mesExample || d.mes_example || '', updatedAt: Date.now()
     });
   }
   function importCards(text) {
@@ -828,18 +753,14 @@
       }
       if (existing) {
         if (!confirm('已存在同名角色「' + card.name + '」，覆盖吗？')) { skipped++; return; }
-        card.id = existing.id;
-        Object.assign(existing, card);
+        card.id = existing.id; Object.assign(existing, card);
       } else {
-        card.id = uid();
-        state.characters.push(card);
-        ensureChat(card.id);
+        card.id = uid(); state.characters.push(card); ensureChat(card.id);
         if (!state.currentId) state.currentId = card.id;
       }
       imported++;
     });
-    save();
-    state.showImportForm = false;
+    save(); state.showImportForm = false;
     alert('导入完成：成功 ' + imported + '，跳过 ' + skipped);
     render();
   }
@@ -862,42 +783,18 @@
     else if (a === 'save-settings') { saveSettings(); }
     else if (a === 'test') { testConnection(); }
     else if (a === 'save-char') { saveChar(); }
-    else if (a === 'edit-char') {
-      e.stopPropagation();
-      state.editingId = t.dataset.id;
-      state.showCharForm = true;
-      render();
-    }
-    else if (a === 'cancel-char') {
-      state.editingId = null;
-      state.showCharForm = false;
-      render();
-    }
-    else if (a === 'del-char') {
-      e.stopPropagation();
-      delChar(t.dataset.id);
-    }
-    else if (a === 'chat-char') {
-      state.currentId = t.dataset.id;
-      ensureChat(state.currentId);
-      save();
-      state.view = 'chat';
-      render();
-    }
-    else if (a === 'cat-select') {
-      state.charCategory = t.dataset.cat;
-      render();
-    }
+    else if (a === 'edit-char') { e.stopPropagation(); state.editingId = t.dataset.id; state.showCharForm = true; render(); }
+    else if (a === 'cancel-char') { state.editingId = null; state.showCharForm = false; render(); }
+    else if (a === 'del-char') { e.stopPropagation(); delChar(t.dataset.id); }
+    else if (a === 'chat-char') { state.currentId = t.dataset.id; ensureChat(state.currentId); save(); state.view = 'chat'; render(); }
+    else if (a === 'cat-select') { state.charCategory = t.dataset.cat; render(); }
     else if (a === 'toggle-new') {
-      state.showCharForm = !state.showCharForm;
-      state.editingId = null;
-      render();
+      state.showCharForm = !state.showCharForm; state.editingId = null; render();
       var fc = document.getElementById('char-form-card');
       if (fc && state.showCharForm) fc.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     else if (a === 'toggle-import') {
-      state.showImportForm = !state.showImportForm;
-      render();
+      state.showImportForm = !state.showImportForm; render();
       var ic = document.getElementById('import-card');
       if (ic && state.showImportForm) ic.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -914,86 +811,59 @@
       var c = document.getElementById('credits');
       if (c) { c.hidden = false; renderCreditsBody(); }
     }
-    else if (a === 'credits-close') {
-      state.showCredits = false;
-      var c2 = document.getElementById('credits');
-      if (c2) c2.hidden = true;
-    }
+    else if (a === 'credits-close') { state.showCredits = false; var c2 = document.getElementById('credits'); if (c2) c2.hidden = true; }
     else if (a === 'credits-recharge') {
       var amt = parseFloat(val('credit-recharge'));
       if (isNaN(amt) || amt <= 0) { alert('请输入有效数量'); return; }
-      state.wallet.balance += Math.round(amt);
-      save();
-      updateCreditButton();
-      renderCreditsBody();
-      var inp = document.getElementById('credit-recharge');
-      if (inp) inp.value = '';
+      state.wallet.balance += Math.round(amt); save(); updateCreditButton(); renderCreditsBody();
+      var inp = document.getElementById('credit-recharge'); if (inp) inp.value = '';
     }
     else if (a === 'credits-reset') {
       if (!confirm('重置余额为初始值并清空统计？')) return;
       state.wallet.balance = state.settings.initialCredits;
-      state.wallet.byChar = {};
-      state.wallet.session = { spent: 0, rounds: 0 };
+      state.wallet.byChar = {}; state.wallet.session = { spent: 0, rounds: 0 };
       state.wallet.live = { prompt: 0, completion: 0 };
-      save();
-      updateCreditButton();
-      renderCreditsBody();
+      save(); updateCreditButton(); renderCreditsBody();
     }
     else if (a === 'import') { importCards(val('import-json')); }
     else if (a === 'import-clip') {
       if (navigator.clipboard && navigator.clipboard.readText) {
         navigator.clipboard.readText().then(function (text) {
-          var ta = document.getElementById('import-json');
-          if (ta) ta.value = text;
+          var ta = document.getElementById('import-json'); if (ta) ta.value = text;
         }).catch(function () { alert('读取剪贴板失败，请手动粘贴到文本框'); });
-      } else {
-        alert('当前浏览器不支持自动读剪贴板，请手动粘贴');
-      }
+      } else alert('当前浏览器不支持自动读剪贴板，请手动粘贴');
     }
   });
 
   appEl.addEventListener('input', function (e) {
-    if (e.target.id === 'search-input') {
-      state.searchQuery = e.target.value;
-      syncCharGrid();
-    }
+    if (e.target.id === 'search-input') { state.searchQuery = e.target.value; syncCharGrid(); }
   });
 
   appEl.addEventListener('change', function (e) {
     if (e.target.id === 'char-select') {
       state.currentId = e.target.value || null;
       if (state.currentId) ensureChat(state.currentId);
-      save();
-      render();
+      save(); render();
     }
   });
 
   appEl.addEventListener('keydown', function (e) {
     if (e.target.id === 'input' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      send(val('input'));
+      e.preventDefault(); send(val('input'));
     }
   });
 
   function init() {
-    load();
-    loadLogs();
-    if (!state.characters.length) {
-      state.characters = [Object.assign({}, DEFAULT_CHAR)];
-    }
+    load(); loadLogs();
+    if (!state.characters.length) state.characters = [Object.assign({}, DEFAULT_CHAR)];
     state.characters.forEach(function (c) {
       normalizeCharMeta(c);
       if (c.id === 'default-ailin' && !c.appearance && !c.outfit) {
-        c.appearance = DEFAULT_CHAR.appearance;
-        c.outfit = DEFAULT_CHAR.outfit;
-        c.category = DEFAULT_CHAR.category;
-        c.tags = DEFAULT_CHAR.tags.slice();
-        c.emoji = DEFAULT_CHAR.emoji;
+        c.appearance = DEFAULT_CHAR.appearance; c.outfit = DEFAULT_CHAR.outfit;
+        c.category = DEFAULT_CHAR.category; c.tags = DEFAULT_CHAR.tags.slice(); c.emoji = DEFAULT_CHAR.emoji;
       }
     });
-    if (!state.currentId || !getChar(state.currentId)) {
-      state.currentId = state.characters[0].id;
-    }
+    if (!state.currentId || !getChar(state.currentId)) state.currentId = state.characters[0].id;
     ensureChat(state.currentId);
     save();
 
@@ -1004,7 +874,6 @@
       var r = e.reason;
       log('error', '未处理Promise: ' + (r && r.message ? r.message : String(r)));
     });
-
     render();
   }
   init();
